@@ -9,6 +9,13 @@ if [ $# -ne 1 ]; then
 fi
 
 day=$(printf "%02d" "$1")
+
+if git show-ref --verify --quiet "refs/heads/day$day"; then
+	git switch -q "day$day"
+else
+	git switch -q -c "day$day" main
+fi
+
 dir="inputs/day$day"
 mkdir -p "$dir"
 
