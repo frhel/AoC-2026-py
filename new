@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+if [ $# -ne 1 ]; then
+	echo "Usage: ./new <day>" >&2
+	exit 1
+fi
+
+day=$(printf "%02d" "$1")
+dir="inputs/day$day"
+mkdir -p "$dir"
+
+if [ ! -f .env ]; then
+	read -r -p "AoC session cookie: " key
+	echo "AOC_SESSION_KEY=$key" > .env
+fi
+set -a
+# shellcheck disable=SC1091
+. ./.env
+set +a
+
+if [ ! -s "$dir/in.txt" ]; then
+	if curl -sf "https://adventofcode.com/2026/day/$1/input" \
+		-H "cookie: session=$AOC_SESSION_KEY" -o "$dir/in.txt"; then
+		if head -c 400 "$dir/in.txt" | grep -qE "Please don't|Puzzle inputs|must be logged in|not the right answer"; then
+			rm -f "$dir/in.txt"
+			echo "No puzzle input on the site yet - paste it into $dir/in.txt" >&2
+		fi
+	else
+		rm -f "$dir/in.txt"
+		echo "Download failed - paste the input into $dir/in.txt" >&2
+	fi
+fi
+[ -f "$dir/in.txt" ] || : > "$dir/in.txt"
+[ -f "$dir/ex.txt" ] || : > "$dir/ex.txt"
+
+if [ ! -f "day$day.py" ]; then
+	cat > "day$day.py" <<'PY'
+import aoc
+
+
+def parse(text):
+	return text.splitlines()
+
+
+def part1(data):
+	return 0
+
+
+def part2(data):
+	return 0
+
+
+EX1 = None
+EX2 = None
+
+
+if __name__ == "__main__":
+	aoc.main(parse, part1, part2, ex1=EX1, ex2=EX2)
+PY
+fi
+
+zed "day$day.py" "$dir/ex.txt" "$dir/in.txt" >/dev/null 2>&1 || true
+echo "day$day.py ready"

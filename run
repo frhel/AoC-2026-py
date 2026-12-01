@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+if [ $# -ne 1 ]; then
+	echo "Usage: ./run <day>" >&2
+	exit 1
+fi
+
+day=$(printf "%02d" "$1")
+
+if [ ! -f "day$day.py" ]; then
+	echo "No day$day.py yet. Run ./new $1 first." >&2
+	exit 1
+fi
+
+exec uv run "day$day.py"
