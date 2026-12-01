@@ -15,6 +15,7 @@ A day file looks like:
 
 `main` prints the day plate, checks the example answers (skipped while EX1/EX2
 are None), then runs both parts on inputs/dayNN/in.txt and times each one.
+Parsing gets its own line, so part 1 and part 2 are solve time only.
 Both parts get the same parsed `data`, so part 2 can reuse anything part 1
 left behind.
 """
@@ -65,44 +66,48 @@ def plate(day):
     left = (_WIDTH - len(title) - 2) // 2
     right = _WIDTH - len(title) - 2 - left
     print()
-    print(_paint("-" * left, "blue"), _paint(title, "white"), _paint("-" * right, "blue"))
+    print(
+        _paint("-" * left, "blue"), _paint(title, "white"), _paint("-" * right, "blue")
+    )
+
+
+def _duration(seconds):
+    """Return the plain and painted `[- t unit -]` segment."""
+    t, unit = _unit(seconds)
+    plain = f"[- {t:.4f} {unit} -]"
+    painted = (
+        _paint("[- ", "white")
+        + _paint(f"{t:.4f}", "green")
+        + " "
+        + _paint(unit, "red")
+        + _paint(" -]", "white")
+    )
+    return plain, painted
+
+
+def parse_time(seconds):
+    """Print `Parse [- t unit -]`."""
+    plain, painted = _duration(seconds)
+    _row(f"--- Parse {plain}", _paint("--- Parse", "white") + " " + painted)
 
 
 def answer(part, value, seconds):
     """Print `Part N [- answer -] in [- t unit -]`."""
     value = str(value)
-    t, unit = _unit(seconds)
-    plain = f"--- Part {part} [- {value} -] in [- {t:.4f} {unit} -]"
-    painted = (
-        _paint(f"--- Part {part} [-", "white")
-        + " "
+    plain, painted = _duration(seconds)
+    _row(
+        f"--- Part {part} [- {value} -] in {plain}",
+        _paint(f"--- Part {part} [- ", "white")
         + _paint(value, "yellow")
-        + " "
-        + _paint("-] in [-", "white")
-        + " "
-        + _paint(f"{t:.4f}", "green")
-        + " "
-        + _paint(unit, "red")
-        + " "
-        + _paint("-]", "white")
+        + _paint(" -] in ", "white")
+        + painted,
     )
-    _row(plain, painted)
 
 
 def total(seconds):
     """Print the total runtime line."""
-    t, unit = _unit(seconds)
-    plain = f"--- Total Time: [- {t:.4f} {unit} -]"
-    painted = (
-        _paint("--- Total Time: [-", "white")
-        + " "
-        + _paint(f"{t:.4f}", "green")
-        + " "
-        + _paint(unit, "red")
-        + " "
-        + _paint("-]", "white")
-    )
-    _row(plain, painted)
+    plain, painted = _duration(seconds)
+    _row(f"--- Total Time: {plain}", _paint("--- Total Time:", "white") + " " + painted)
 
 
 def example_ok():
@@ -113,7 +118,10 @@ def example_ok():
 
 def _fail(label, expected, got):
     print()
-    print(_paint(f"Example {label} failed: expected {expected}, got {got}", "red"), file=sys.stderr)
+    print(
+        _paint(f"Example {label} failed: expected {expected}, got {got}", "red"),
+        file=sys.stderr,
+    )
     sys.exit(1)
 
 
@@ -142,8 +150,12 @@ def main(parse, part1, part2, ex1=None, ex2=None):
 
     in_path = inputs / "in.txt"
     if not in_path.exists() or not in_path.read_text().strip():
-        sys.exit(f"\nNo puzzle input at {in_path}.\nRun ./new {day[3:]} or paste it in.")
+        sys.exit(
+            f"\nNo puzzle input at {in_path}.\nRun ./new {day[3:]} or paste it in."
+        )
+    t = time.perf_counter()
     data = parse(in_path.read_text())
+    parse_time(time.perf_counter() - t)
 
     t = time.perf_counter()
     a1 = part1(data)
