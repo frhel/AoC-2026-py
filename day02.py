@@ -1,5 +1,5 @@
-from collections import Counter
 import operator
+from collections import Counter
 
 import aoc
 
@@ -14,7 +14,6 @@ def part1(program):
 
 	# encode the program as bytes and translate it to the corresponding waypoint indices. Prepend a 0 to the beginning of the program to account for the initial position.
 	ids = b"\x00" + program.encode().translate(T)
-	print(ids[-1])
 
 	# count the number of times we make a full cycle through the waypoints
 	# multiply that by the number of waypoints for the total number of waypoints visited per full cycle
