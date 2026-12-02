@@ -1,5 +1,4 @@
 import operator
-from collections import Counter
 
 import aoc
 
