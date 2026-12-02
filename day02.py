@@ -15,16 +15,16 @@ def part1(program):
 	# define a waypoint pointer to keep track of our location in the waypoints list
 	curr_waypoint = waypoints[0]
 	# define a count variable to keep track of the number of steps taken
-	count = 0
+	travel_distance = 0
 
-	# loop through the program and increment the waypoint pointer when we find a match
+	# loop through the program and update the distance travelled on every instruction
 	for instr in program:
 		# use the dist function to calculate the distance to current instruction
-		count += dist(instr, curr_waypoint)
+		travel_distance += dist(instr, curr_waypoint)
 		# remember to set the current waypoint pointer to the recent instruction
 		curr_waypoint = instr
 
-	return count
+	return travel_distance
 
 def part2(program):
 	# start by counting the frequency of each instruction in the program and creating a set of unique instructions
