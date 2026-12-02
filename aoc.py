@@ -17,7 +17,10 @@ A day file looks like:
 are None), then runs both parts on inputs/dayNN/in.txt and times each one.
 Parsing gets its own line, so part 1 and part 2 are solve time only.
 Both parts get the same parsed `data`, so part 2 can reuse anything part 1
-left behind.
+left behind. Pass `-e` (or `--example`) to print both parts' answers on
+inputs/dayNN/ex.txt instead, which is how EX1/EX2 get filled in:
+
+    ./run 2 -e
 """
 
 import sys
@@ -125,6 +128,13 @@ def _fail(label, expected, got):
     sys.exit(1)
 
 
+def examples(parse, part1, part2, text):
+    """Print what each part answers on the example input, so EX1/EX2 can be filled in."""
+    data = parse(text)
+    for part, solve in ((1, part1), (2, part2)):
+        print(f"--- Example part {part} [- {solve(data)} -]", flush=True)
+
+
 def main(parse, part1, part2, ex1=None, ex2=None):
     """Run one day: example check, then both parts on the real input."""
     script = Path(sys.argv[0]).resolve()
@@ -137,6 +147,11 @@ def main(parse, part1, part2, ex1=None, ex2=None):
     start = time.perf_counter()
 
     ex_text = (inputs / "ex.txt").read_text() if (inputs / "ex.txt").exists() else ""
+    if {"-e", "--example"} & set(sys.argv[1:]):
+        if not ex_text.strip():
+            sys.exit(f"No example input at {inputs / 'ex.txt'}.")
+        examples(parse, part1, part2, ex_text)
+        return
     if ex_text.strip() and (ex1 is not None or ex2 is not None):
         if ex1 is not None:
             got = part1(parse(ex_text))

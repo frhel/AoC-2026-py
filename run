@@ -3,8 +3,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-if [ $# -ne 1 ]; then
-	echo "Usage: ./run <day>" >&2
+if [ $# -lt 1 ]; then
+	echo "Usage: ./run <day> [-e|--example]" >&2
 	exit 1
 fi
 
@@ -15,4 +15,4 @@ if [ ! -f "day$day.py" ]; then
 	exit 1
 fi
 
-exec uv run "day$day.py"
+exec uv run "day$day.py" "${@:2}"
