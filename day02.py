@@ -22,6 +22,7 @@ def part1(program):
 
 
 def part2(program):
+
 	# since the waypoints are cyclic, we can order them by their distance from the first instruction in the program, and then reverse that order to get the optimal path.
 	optimized = [waypoints[0], *waypoints[:0:-1]]
 
