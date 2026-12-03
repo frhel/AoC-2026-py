@@ -32,7 +32,7 @@ def parse(text):
 
 def check_straight_square(x, y):
 	# Count the amount of squares that can be formed from the cell at (x, y)
-	count = 0;
+	found_squares = 0;
 
 	# Find the top-right corner of the square by looking for cells in the same row that
 	# are to the right of the current cell.
@@ -54,15 +54,15 @@ def check_straight_square(x, y):
 			(bx, y + side_length) in cells
 			and (x, y + side_length) in cells
 		):
-			count += 1
+			found_squares += 1
 
-	return count
+	return found_squares
 
 
 def check_any_square(x, y):
 	# Count the amount of squares that can be formed from the cell at (x, y) with any
 	# orientation
-	count = 0
+	found_squares = 0
 
 	# In order to find the next corner to the right of the current cell, we need to
 	# look for all cells that are to the right of the current cell in any row that is
@@ -99,24 +99,25 @@ def check_any_square(x, y):
 				(bx - side_length_y, row + size_x) in cells
 				and (x - side_length_y, y + size_x) in cells
 			):
-				count += 1
+				found_squares += 1
 
-	return count
+	return found_squares
 
 
 
-def part1(grid):
+def part1(_):
 	squares = 0
 
-	# Check every "#"-cell in the grid for squares that can be formed from it.
-	# Use the cells set so we never have to check non-"#"-cells
+	# Check every "#"-cell for squares that can be formed with the cell acting as the
+	# top-left corner of the square.
+	# Use the cells set so we only ever iterate over cells with a "#"
 	for cell in cells:
 		x, y = cell
 		squares += check_straight_square(x, y)
 	return squares
 
 
-def part2(grid):
+def part2(_):
 	squares = 0
 
 	# Same as part1, but we call check_any_square instead of check_straight_square to
