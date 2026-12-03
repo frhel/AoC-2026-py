@@ -1,3 +1,5 @@
+# With comments for others who might be learning and are looking for help.
+
 import operator
 
 import aoc

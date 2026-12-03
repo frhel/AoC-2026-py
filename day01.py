@@ -1,6 +1,6 @@
-import aoc
-
 from collections import Counter
+
+import aoc
 
 counted_ids = Counter()
 
