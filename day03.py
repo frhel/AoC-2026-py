@@ -68,7 +68,12 @@ def check_any_square(x, y):
 			# For every cell that is to the right of the current cell, we can calculate the side length on the x-axis.
 			size_x = bx - x
 
-			# Now we can use the side lengths on the x and y axes to find the other two corners of the square. whose distances we can calculate using the side lengths on the x and y axes. If both corners exist, then we have found a square.
+			# Now we can use the side lengths on the x and y axes to find the other two
+			# corners of the square. whose distances we can calculate using the side
+			# lengths on the x and y axes. If both corners exist, then we have found a
+			# square.
+			# Corner #3 is calculated from Corner #2 (bx, row) of the square
+			# Corner #4 is calculated from Corner #1 (x, y) of the square
 			if (
 				(bx - side_length_y, row + size_x) in cells
 				and (x - side_length_y, y + size_x) in cells
