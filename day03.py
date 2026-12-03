@@ -30,7 +30,7 @@ def parse(text):
 		cells_by_row.setdefault(ny, []).append(nx)
 
 
-def check_straight_square(x, y):
+def check_for_straight_squares_from_corner(x, y):
 	# Count the amount of squares that can be formed from the cell at (x, y)
 	found_squares = 0;
 
@@ -59,7 +59,7 @@ def check_straight_square(x, y):
 	return found_squares
 
 
-def check_any_square(x, y):
+def check_for_any_squares_from_corner(x, y):
 	# Count the amount of squares that can be formed from the cell at (x, y) with any
 	# orientation
 	found_squares = 0
@@ -113,7 +113,7 @@ def part1(_):
 	# Use the cells set so we only ever iterate over cells with a "#"
 	for cell in cells:
 		x, y = cell
-		squares += check_straight_square(x, y)
+		squares += check_for_straight_squares_from_corner(x, y)
 	return squares
 
 
@@ -124,7 +124,7 @@ def part2(_):
 	# find squares in any orientation.
 	for cell in cells:
 		x, y = cell
-		squares += check_any_square(x, y)
+		squares += check_for_any_squares_from_corner(x, y)
 	return squares
 
 
