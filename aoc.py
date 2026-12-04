@@ -15,7 +15,9 @@ A day file looks like:
 
 `main` prints the day plate, checks the example answers (skipped while EX1/EX2
 are None), then runs both parts on inputs/dayNN/in.txt and times each one.
-Parsing gets its own line, so part 1 and part 2 are solve time only.
+Parsing gets its own line, so part 1 and part 2 are solve time only. Total is
+wall time from the start of main: it also covers the example check and reading
+the input, so it sits a little above the sum of the rows.
 Both parts get the same parsed `data`, so part 2 can reuse anything part 1
 left behind. Pass `-e` (or `--example`) to print both parts' answers on
 inputs/dayNN/ex.txt instead, which is how EX1/EX2 get filled in:
@@ -137,6 +139,7 @@ def examples(parse, part1, part2, text):
 
 def main(parse, part1, part2, ex1=None, ex2=None):
     """Run one day: example check, then both parts on the real input."""
+    start = time.perf_counter()
     script = Path(sys.argv[0]).resolve()
     day = script.stem
     if not (day.startswith("day") and day[3:].isdigit()):
@@ -144,7 +147,6 @@ def main(parse, part1, part2, ex1=None, ex2=None):
 
     inputs = script.parent / "inputs" / day
     plate(day[3:])
-    start = time.perf_counter()
 
     ex_text = (inputs / "ex.txt").read_text() if (inputs / "ex.txt").exists() else ""
     if {"-e", "--example"} & set(sys.argv[1:]):
