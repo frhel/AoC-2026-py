@@ -6,51 +6,30 @@ def parse(text):
 	return [list(line) for line in text.strip().splitlines()]
 
 
-def walk_chunks(barcode):
-	total_barcode_sizes	= 0
-	chunk_size = 1
+def find_sequence(barcode):
 
-	valid = True
-
-	while chunk_size < len(barcode):
-		chunks = [barcode[i:i + chunk_size] for i in range(0, len(barcode), chunk_size)]
-
-		key = chunks[0]
-		valid = True
-		for chunk in chunks[1:]:
-			for i in range(len(chunk)):
-				if key[i] == "?":
-					key[i] = chunk[i]
-				elif chunk[i] == "?":
+	for sequence_size in range(1, len(barcode)):
+		for i in range(sequence_size):
+			pinned_colour = None
+			for j in range(i, len(barcode), sequence_size):
+				if barcode[j] == "?":
 					continue
-				elif key[i] != chunk[i]:
-					valid = False
+				if pinned_colour == None:
+					pinned_colour = barcode[j]
+				elif barcode[j] != pinned_colour:
 					break
-
-		if valid:
-			total_barcode_sizes += chunk_size
+			else:continue
 			break
+		else:return sequence_size
 
-		chunk_size += 1
-
-	if not valid:
-		total_barcode_sizes += len(barcode)
-
-	return total_barcode_sizes
-
+	return len(barcode)
 
 
 def part1(barcodes):
-	total_barcode_sizes = 0
-	for barcode in barcodes:
-		total_barcode_sizes += walk_chunks(barcode)
-
-	return total_barcode_sizes
+	 return sum(find_sequence(barcode) for barcode in barcodes)
 
 def part2(barcodes):
-	# join all of the barcode arrays together into a single array of characters
-	barcode = [char for barcode in barcodes for char in barcode]
-	return walk_chunks(barcode)
+	return find_sequence([char for barcode in barcodes for char in barcode])
 
 
 
