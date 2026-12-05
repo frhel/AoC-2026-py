@@ -48,15 +48,15 @@ if [ ! -f "day$day.py" ]; then
 import aoc
 
 
-def parse(text):
-	return text.splitlines()
+def parse(input):
+	return input.strip().splitlines()
 
 
-def part1(data):
+def part1(input):
 	return 0
 
 
-def part2(data):
+def part2(input):
 	return 0
 
 
