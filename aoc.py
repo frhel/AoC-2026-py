@@ -27,6 +27,7 @@ inputs/dayNN/ex.txt instead, which is how EX1/EX2 get filled in:
 
 import sys
 import time
+from math import isqrt
 from pathlib import Path
 
 _WIDTH = 50
@@ -50,6 +51,59 @@ def _row(plain, painted):
     """Print a painted row padded with dashes to a fixed visual width."""
     pad = _WIDTH - len(plain) - 1
     print(painted + (_paint(" " + "-" * pad, "white") if pad > 0 else ""))
+
+
+class Grid:
+    """Print and index a grid, from a flat string or a list of rows.
+
+        Grid(["###", "#.#"]).print()             # list of strings
+        Grid([["#", "."], [".", "#"]]).print()  # list of lists of chars
+        Grid(text, width=5).print()              # one continuous string
+        Grid(text).print()                       # no width: assumes square
+
+    A string with newlines is taken as already rowed; a flat string with no
+    width= is read as a square, isqrt(len) wide, so a 2x8 grid flattened shows
+    as 4x4. Pass width= whenever the grid is not square. Print the object
+    itself with print(grid), or call grid.print() to reprint it later.
+
+    Index it as grid[x, y] with x the column and y the row, so grid[0, 0] is
+    the top-left cell; grid[y] is one whole row. Rows may be ragged, and an
+    index past a row's end raises IndexError.
+    """
+
+    def __init__(self, data, width=None):
+        if isinstance(data, str):
+            if "\n" in data:
+                rows = data.splitlines()
+            elif not data:
+                rows = []
+            else:
+                w = isqrt(len(data)) if width is None else width
+                if w < 1:
+                    raise ValueError(f"bad width {w} for a {len(data)}-char string")
+                rows = [data[i : i + w] for i in range(0, len(data), w)]
+        else:
+            try:
+                rows = [r if isinstance(r, str) else "".join(r) for r in data]
+            except TypeError:
+                raise TypeError(
+                    "Grid rows must be strings or lists of characters"
+                ) from None
+        self.rows = rows
+        self.width = max((len(r) for r in rows), default=0)
+        self.height = len(rows)
+
+    def __getitem__(self, at):
+        if isinstance(at, tuple):
+            x, y = at
+            return self.rows[y][x]
+        return self.rows[at]
+
+    def print(self):
+        print(*self.rows, sep="\n")
+
+    def __str__(self):
+        return "\n".join(self.rows)
 
 
 def _unit(seconds):
