@@ -51,42 +51,48 @@ def make_equation(location, op):
 
 
 def solve(instructions):
-	equations = []
-	for location, ops in instructions.items():
-		for op in ops:
-			equations.append(make_equation(location, op))
+	equations = [make_equation(location, op)
+		for location, ops in instructions.items() for op in ops]
+	where = {}
+	for i, (counts, _, _) in enumerate(equations):
+		for place in counts:
+			where.setdefault(place, set()).add(i)
 
 	solved = {}
 	found = []
+	pending = set(range(len(equations)))
 
-	while equations:
-
-		counts, moved_x, moved_y = equations.pop(0)
-
+	while pending:
+		i = pending.pop()
+		counts, moved_x, moved_y = equations[i]
+		equations[i] = None
 		location = next(iter(counts))
-		step_count = counts.pop(location)
-		missing = {}
-		for place, share in counts.items():
-			missing[place] = -share / step_count
-		found.append((location, missing, moved_x / step_count, moved_y / step_count))
+		count = counts.pop(location)
+		missing = {place: -share / count for place, share in counts.items()}
+		found.append((location, missing, moved_x / count, moved_y / count))
 
-		for i in range(len(equations)):
-			if location not in equations[i][0]:
+		for other in list(where.get(location, ())):
+			if other not in pending:
 				continue
-			counts, moved_x, moved_y = equations[i]
+			counts, moved_x, moved_y = equations[other]
 			other_count = counts.pop(location)
-			moved_x = moved_x - other_count * found[-1][2]
-			moved_y = moved_y - other_count * found[-1][3]
+			moved_x -= other_count * found[-1][2]
+			moved_y -= other_count * found[-1][3]
 			for place, share in missing.items():
+				if place not in counts:
+					where.setdefault(place, set()).add(other)
 				counts[place] = counts.get(place, 0) + other_count * share
-			equations[i] = ({place: count for place, count in counts.items() if count}, moved_x, moved_y)
+			for place in [p for p, c in counts.items() if not c]:
+				del counts[place]
+				where[place].discard(other)
+			equations[other] = (counts, moved_x, moved_y)
+		where.pop(location, None)
 
 	for place, formula, total_x, total_y in reversed(found):
 		for other, share in formula.items():
 			other_x, other_y = solved.get(other, (0, 0))
 			total_x += share * other_x
 			total_y += share * other_y
-
 		solved[place] = (round(total_x), round(total_y))
 	return solved
 
